@@ -2,16 +2,16 @@ package test_slack.project1.entity;
 
 public abstract class PhuongTien {
     private String bienKiemSoat;
-    private HangSanXuat hangsanxuat;
+    private HangSanXuat hangSanXuat;
     private int namSanXuat;
     private String chuSoHuu;
 
     public PhuongTien() {
     }
 
-    public PhuongTien(String bienKiemSoat, HangSanXuat hangsanxuat, int namSanXuat, String chuSoHuu) {
+    public PhuongTien(String bienKiemSoat, HangSanXuat hangSanXuat, int namSanXuat, String chuSoHuu) {
         this.bienKiemSoat = bienKiemSoat;
-        this.hangsanxuat = hangsanxuat;
+        this.hangSanXuat = hangSanXuat;
         this.namSanXuat = namSanXuat;
         this.chuSoHuu = chuSoHuu;
     }
@@ -24,12 +24,12 @@ public abstract class PhuongTien {
         this.bienKiemSoat = bienKiemSoat;
     }
 
-    public HangSanXuat getHangsanxuat() {
-        return hangsanxuat;
+    public HangSanXuat getHangSanXuat() {
+        return hangSanXuat;
     }
 
-    public void setHangsanxuat(HangSanXuat hangsanxuat) {
-        this.hangsanxuat = hangsanxuat;
+    public void setHangSanXuat(HangSanXuat hangSanXuat) {
+        this.hangSanXuat = hangSanXuat;
     }
 
     public int getNamSanXuat() {
@@ -47,16 +47,12 @@ public abstract class PhuongTien {
     public void setChuSoHuu(String chuSoHuu) {
         this.chuSoHuu = chuSoHuu;
     }
+
     public abstract String getThongTinRieng();
 
-    public void hienthi() {
-        System.out.println(this);
-    }
-
-         @Override
+    @Override
     public String toString() {
-             return String.format("Biển số: %-12s  hãng: %-9s   năm: %d   chủ sở hữu: %-12s    %s, ",
-                bienKiemSoat, hangsanxuat.getTenHang(), namSanXuat,chuSoHuu, getThongTinRieng());
-             }
+        return String.format("Biển số: %-12s | Hãng: %-8s | Năm: %d | Chủ sở hữu: %-14s | %s",
+                bienKiemSoat, hangSanXuat.getTenHang(), namSanXuat, chuSoHuu, getThongTinRieng());
+    }
 }
-

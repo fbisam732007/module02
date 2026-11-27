@@ -9,41 +9,51 @@ import java.util.Scanner;
 public class PhuongTienView {
     private final Scanner scanner = new Scanner(System.in);
 
-    public void hienMenu() {
-        System.out.println("------APP QL phương tiện giao thông---------");
-        System.out.println("1. Danh sách");
-        System.out.println("2. Thêm xe");
-        System.out.println("3. Sửa");
-        System.out.println("4. Xóa ");
-        System.out.println("5. Thoát app");
-        System.out.print("---chức năng---- \nChọn: ");
+    public void hienMenuChinh() {
+        System.out.println("------ QUẢN LÝ PHƯƠNG TIỆN GIAO THÔNG ------");
+        System.out.println("1. Thêm mới phương tiện");
+        System.out.println("2. Hiển thị phương tiện");
+        System.out.println("3. Xóa phương tiện");
+        System.out.println("4. Thoát");
+    }
+
+    public void hienMenuThem() {
+        System.out.println("--- Thêm mới phương tiện ---");
+        System.out.println("1. Thêm xe tải");
+        System.out.println("2. Thêm ôtô");
+        System.out.println("3. Thêm xe máy");
+    }
+
+    public void hienMenuHienThi() {
+        System.out.println("--- Hiển thị phương tiện ---");
+        System.out.println("1. Hiển thị xe tải");
+        System.out.println("2. Hiển thị ôtô");
+        System.out.println("3. Hiển thị xe máy");
     }
 
     public void thongBao(String msg) {
         System.out.println(msg);
     }
 
-    public void hienDanhSach(List<PhuongTien> ds) {
+    public void hienDanhSach(String tieuDe, List<? extends PhuongTien> ds) {
+        System.out.println("----- " + tieuDe + " -----");
         if (ds.isEmpty()) {
-            System.out.println("Danh sách phương tiện trống.");
+            System.out.println("Danh sách trống.");
             return;
         }
-        System.out.println("----- Danh sách phương tiện -----");
         for (PhuongTien p : ds) {
-            p.hienthi();
+            System.out.println(p);
         }
+    }
+
+    public void hienPhuongTien(PhuongTien p) {
+        System.out.println(p);
     }
 
     public void hienDanhSachHang(List<HangSanXuat> dsHang) {
-        System.out.println("Không tìm thấy hãng. Các hãng hiện có:");
-        for (HangSanXuat h : dsHang) System.out.println("  " + h);
-    }
-
-    public int nhapLuaChonMenu() {
-        try {
-            return Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            return -1;
+        System.out.println("Danh sách hãng sản xuất:");
+        for (int i = 0; i < dsHang.size(); i++) {
+            System.out.println((i + 1) + ". " + dsHang.get(i));
         }
     }
 
@@ -63,15 +73,50 @@ public class PhuongTienView {
         }
     }
 
-    public double nhapDouble(String msg) {
+    // Nhập số nguyên trong khoảng [min, max], nhập sai thì nhập lại
+    public int nhapIntTrongKhoang(String msg, int min, int max) {
+        while (true) {
+            int n = nhapInt(msg);
+            if (n >= min && n <= max) {
+                return n;
+            }
+            System.out.println("Giá trị phải nằm trong khoảng " + min + " - " + max + ".");
+        }
+    }
+
+    public double nhapDoubleDuong(String msg) {
         while (true) {
             try {
                 System.out.print(msg);
-                return Double.parseDouble(scanner.nextLine().trim());
+                double d = Double.parseDouble(scanner.nextLine().trim());
+                if (d > 0) {
+                    return d;
+                }
+                System.out.println("Giá trị phải lớn hơn 0.");
             } catch (NumberFormatException e) {
                 System.out.println("Vui lòng nhập số hợp lệ.");
             }
         }
+    }
+
+    // Hỏi Yes / No, trả về true nếu Yes
+    public boolean xacNhan(String msg) {
+        while (true) {
+            System.out.print(msg + " (Yes/No): ");
+            String s = scanner.nextLine().trim();
+            if (s.equalsIgnoreCase("yes") || s.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (s.equalsIgnoreCase("no") || s.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Vui lòng nhập Yes hoặc No.");
+        }
+    }
+
+    public void nhanEnter() {
+        System.out.print("Nhấn Enter để quay lại menu chính...");
+        scanner.nextLine();
     }
 
     public void dong() {

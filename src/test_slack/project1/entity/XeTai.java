@@ -6,8 +6,8 @@ public class XeTai extends PhuongTien {
     public XeTai() {
     }
 
-    public XeTai(String bienKiemSoat, HangSanXuat hangsanxuat, int namSanXuat, String chuSoHuu, double trongTai) {
-        super(bienKiemSoat, hangsanxuat, namSanXuat, chuSoHuu);
+    public XeTai(String bienKiemSoat, HangSanXuat hangSanXuat, int namSanXuat, String chuSoHuu, double trongTai) {
+        super(bienKiemSoat, hangSanXuat, namSanXuat, chuSoHuu);
         this.trongTai = trongTai;
     }
 
@@ -22,5 +22,5 @@ public class XeTai extends PhuongTien {
     @Override
     public String getThongTinRieng() {
         return "Trọng tải: " + trongTai + " tấn";
-             }
+    }
 }

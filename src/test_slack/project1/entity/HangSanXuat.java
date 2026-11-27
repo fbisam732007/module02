@@ -39,8 +39,7 @@ public class HangSanXuat {
     }
 
     @Override
-      public String toString() {
-            return maHang + " - " + tenHang + " ( " + quocGia + ")";
-        }
+    public String toString() {
+        return maHang + " - " + tenHang + " (" + quocGia + ")";
     }
-    
+}

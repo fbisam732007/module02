@@ -1,17 +1,21 @@
 package test_slack.project1.controller;
 
 import test_slack.project1.entity.HangSanXuat;
+import test_slack.project1.entity.Oto;
 import test_slack.project1.entity.PhuongTien;
 import test_slack.project1.entity.XeMay;
 import test_slack.project1.entity.XeTai;
-import test_slack.project1.service.PhuongTienService;
+import test_slack.project1.service.IPhuongTienService;
 import test_slack.project1.view.PhuongTienView;
 
+import java.time.Year;
+import java.util.List;
+
 public class PhuongTienController {
-    private final PhuongTienService service;
+    private final IPhuongTienService service;
     private final PhuongTienView view;
 
-    public PhuongTienController(PhuongTienService service, PhuongTienView view) {
+    public PhuongTienController(IPhuongTienService service, PhuongTienView view) {
         this.service = service;
         this.view = view;
     }
@@ -19,136 +23,111 @@ public class PhuongTienController {
     public void chay() {
         boolean isActive = true;
         while (isActive) {
-            view.hienMenu();
-            int choose = view.nhapLuaChonMenu();
-            if (choose == -1) {
-                view.thongBao("Vui lòng nhập số từ 1-5.");
-                continue;
-            }
-
-            switch (choose) {
+            view.hienMenuChinh();
+            int chon = view.nhapInt("Chọn chức năng: ");
+            switch (chon) {
                 case 1:
-                    view.thongBao("-----Hiện danh sách xe-----");
-                    hienThiDanhSach();
+                    themMoi();
                     break;
                 case 2:
-                    view.thongBao("----thêm xe---");
-                    themXe();
+                    hienThi();
                     break;
                 case 3:
-                    view.thongBao("----chức năng sửa-----");
-                    suaXe();
+                    xoa();
                     break;
                 case 4:
-                    view.thongBao("-----chức năng xóa----- ");
-                    xoaXe();
-                    break;
-                case 5:
                     isActive = false;
                     break;
                 default:
-                    view.thongBao("Lựa chọn không hợp lệ.");
+                    view.thongBao("Lựa chọn không hợp lệ, vui lòng chọn 1-4.");
             }
         }
-        view.thongBao("---kết thúc chương trình------");
+        view.thongBao("--- Kết thúc chương trình ---");
         view.dong();
     }
 
-    private void hienThiDanhSach() {
-        view.hienDanhSach(service.layDanhSach());
-    }
-
-    private void themXe() {
-        view.thongBao("Chọn loại xe: 1. Xe tải  2. Xe máy");
+    private void themMoi() {
+        view.hienMenuThem();
         int loai = view.nhapInt("Lựa chọn: ");
+        if (loai < 1 || loai > 3) {
+            view.thongBao("Loại phương tiện không hợp lệ.");
+            return;
+        }
 
         String bienSo = view.nhapString("Biển kiểm soát: ");
+        if (bienSo.isEmpty()) {
+            view.thongBao("Biển kiểm soát không được để trống.");
+            return;
+        }
         if (service.daTonTai(bienSo)) {
-            view.thongBao("Biển số đã tồn tại!");
+            view.thongBao("Biển kiểm soát đã tồn tại!");
             return;
         }
 
-        String tenHang = view.nhapString("Tên hãng: ");
-        HangSanXuat hang = service.timHang(tenHang);
-        if (hang == null) {
-            view.hienDanhSachHang(service.layDanhSachHang());
-            return;
-        }
-
-        int namSX = view.nhapInt("Năm sản xuất: ");
+        HangSanXuat hang = chonHang();
+        int namSX = view.nhapIntTrongKhoang("Năm sản xuất: ", 1900, Year.now().getValue());
         String chuSoHuu = view.nhapString("Chủ sở hữu: ");
 
-        if (loai == 1) {
-            double trongTai = view.nhapDouble("Trọng tải (tấn): ");
-            service.themXeTai(bienSo, hang, namSX, chuSoHuu, trongTai);
-        } else if (loai == 2) {
-            int congSuat = view.nhapInt("Công suất (W): ");
-            service.themXeMay(bienSo, hang, namSX, chuSoHuu, congSuat);
-        } else {
-            view.thongBao("Loại xe không hợp lệ.");
-            return;
+        switch (loai) {
+            case 1:
+                double trongTai = view.nhapDoubleDuong("Trọng tải (tấn): ");
+                service.themXeTai(new XeTai(bienSo, hang, namSX, chuSoHuu, trongTai));
+                break;
+            case 2:
+                int soCho = view.nhapIntTrongKhoang("Số chỗ ngồi: ", 2, 60);
+                String kieuXe = chonKieuXe();
+                service.themOto(new Oto(bienSo, hang, namSX, chuSoHuu, soCho, kieuXe));
+                break;
+            default:
+                int congSuat = view.nhapIntTrongKhoang("Công suất (cc): ", 1, 5000);
+                service.themXeMay(new XeMay(bienSo, hang, namSX, chuSoHuu, congSuat));
         }
-        view.thongBao("Thêm xe thành công.");
+        view.thongBao("Thêm mới thành công.");
     }
 
-    private void suaXe() {
-        String bienSo = view.nhapString("Nhập biển số xe cần sửa: ");
+    private HangSanXuat chonHang() {
+        List<HangSanXuat> dsHang = service.layDanhSachHang();
+        view.hienDanhSachHang(dsHang);
+        int idx = view.nhapIntTrongKhoang("Chọn hãng sản xuất: ", 1, dsHang.size());
+        return dsHang.get(idx - 1);
+    }
+
+    private String chonKieuXe() {
+        view.thongBao("Kiểu xe: 1. Du lịch  2. Xe khách");
+        int k = view.nhapIntTrongKhoang("Chọn kiểu xe: ", 1, 2);
+        return k == 1 ? "Du lịch" : "Xe khách";
+    }
+
+    private void hienThi() {
+        view.hienMenuHienThi();
+        int loai = view.nhapInt("Lựa chọn: ");
+        switch (loai) {
+            case 1:
+                view.hienDanhSach("Danh sách xe tải", service.layDanhSachXeTai());
+                break;
+            case 2:
+                view.hienDanhSach("Danh sách ôtô", service.layDanhSachOto());
+                break;
+            case 3:
+                view.hienDanhSach("Danh sách xe máy", service.layDanhSachXeMay());
+                break;
+            default:
+                view.thongBao("Lựa chọn không hợp lệ.");
+        }
+    }
+
+    private void xoa() {
+        String bienSo = view.nhapString("Nhập biển kiểm soát cần xóa: ");
         PhuongTien p = service.timTheoBienSo(bienSo);
         if (p == null) {
-            view.thongBao("Không tìm thấy xe.");
+            view.thongBao("Không tìm thấy phương tiện có biển kiểm soát: " + bienSo);
             return;
         }
-
-        String tenHang = view.nhapString("Tên hãng mới (Enter để giữ nguyên): ");
-        if (!tenHang.isEmpty()) {
-            HangSanXuat hang = service.timHang(tenHang);
-            if (hang == null) {
-                view.thongBao("Hãng không tồn tại, giữ nguyên hãng cũ.");
-            } else {
-                service.capNhatHang(p, hang);
-            }
-        }
-
-        String namStr = view.nhapString("Năm sản xuất mới (Enter để giữ nguyên): ");
-        if (!namStr.isEmpty()) {
-            try {
-                service.capNhatNamSanXuat(p, Integer.parseInt(namStr));
-            } catch (NumberFormatException e) {
-                view.thongBao("Năm không hợp lệ, giữ nguyên.");
-            }
-        }
-
-        String chu = view.nhapString("Chủ sở hữu mới (Enter để giữ nguyên): ");
-        if (!chu.isEmpty()) service.capNhatChuSoHuu(p, chu);
-
-        if (p instanceof XeTai) {
-            String s = view.nhapString("Trọng tải mới (Enter để giữ nguyên): ");
-            if (!s.isEmpty()) {
-                try {
-                    service.capNhatTrongTai((XeTai) p, Double.parseDouble(s));
-                } catch (NumberFormatException e) {
-                    view.thongBao("Không hợp lệ.");
-                }
-            }
-        } else if (p instanceof XeMay) {
-            String s = view.nhapString("Công suất mới (Enter để giữ nguyên): ");
-            if (!s.isEmpty()) {
-                try {
-                    service.capNhatCongSuat((XeMay) p, Integer.parseInt(s));
-                } catch (NumberFormatException e) {
-                    view.thongBao("Không hợp lệ.");
-                }
-            }
-        }
-        view.thongBao("Cập nhật thành công.");
-    }
-
-    private void xoaXe() {
-        String bienSo = view.nhapString("Nhập biển số xe cần xóa: ");
-        if (service.xoa(bienSo)) {
-            view.thongBao("Đã xóa xe " + bienSo);
-        } else {
-            view.thongBao("Không tìm thấy xe.");
+        view.hienPhuongTien(p);
+        if (view.xacNhan("Bạn có chắc chắn muốn xóa phương tiện này không?")) {
+            service.xoa(bienSo);
+            view.thongBao("Đã xóa thành công");
+            view.nhanEnter();
         }
     }
 }

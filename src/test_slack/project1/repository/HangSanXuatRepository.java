@@ -5,22 +5,28 @@ import test_slack.project1.entity.HangSanXuat;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HangSanXuatRepository {
-    private final List<HangSanXuat> data = new ArrayList<>();
+public class HangSanXuatRepository implements IHangSanXuatRepository {
+    private final List<HangSanXuat> hangSanXuat = new ArrayList<>();
 
     public HangSanXuatRepository() {
-        data.add(new HangSanXuat("HSX-001", "Toyota", "Nhật Bản"));
-        data.add(new HangSanXuat("HSX-002", "Hyundai", "Hàn Quốc"));
-        data.add(new HangSanXuat("HSX-003", "Honda", "Nhật Bản"));
+        hangSanXuat.add(new HangSanXuat("HSX-001", "Toyota", "Nhật Bản"));
+        hangSanXuat.add(new HangSanXuat("HSX-002", "Hyundai", "Hàn Quốc"));
+        hangSanXuat.add(new HangSanXuat("HSX-003", "Honda", "Nhật Bản"));
+        hangSanXuat.add(new HangSanXuat("HSX-004", "Ford", "Mỹ"));
+        hangSanXuat.add(new HangSanXuat("HSX-005", "Yamaha", "Nhật Bản"));
     }
 
+    @Override
     public List<HangSanXuat> findAll() {
-        return data;
+        return hangSanXuat;
     }
 
-    public HangSanXuat findByTen(String ten) {
-        for (HangSanXuat hang : data) {
-            if (hang.getTenHang().equalsIgnoreCase(ten)) return hang;
+    @Override
+    public HangSanXuat findByMa(String maHang) {
+        for (HangSanXuat h : hangSanXuat) {
+            if (h.getMaHang().equalsIgnoreCase(maHang)) {
+                return h;
+            }
         }
         return null;
     }

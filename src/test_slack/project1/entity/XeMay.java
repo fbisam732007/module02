@@ -6,8 +6,8 @@ public class XeMay extends PhuongTien {
     public XeMay() {
     }
 
-        public XeMay(String bienKiemSoat, HangSanXuat hangsanxuat, int namSanXuat, String chuSoHuu, int congSuat) {
-        super(bienKiemSoat, hangsanxuat, namSanXuat, chuSoHuu);
+    public XeMay(String bienKiemSoat, HangSanXuat hangSanXuat, int namSanXuat, String chuSoHuu, int congSuat) {
+        super(bienKiemSoat, hangSanXuat, namSanXuat, chuSoHuu);
         this.congSuat = congSuat;
     }
 
@@ -21,6 +21,6 @@ public class XeMay extends PhuongTien {
 
     @Override
     public String getThongTinRieng() {
-        return "Công suất: " + congSuat + " W";
-         }
+        return "Công suất: " + congSuat + " cc";
+    }
 }
